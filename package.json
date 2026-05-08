@@ -1,0 +1,24 @@
+﻿{
+  "name": "com.renkoff.vkbridge-unity",
+  "version": "0.1.0",
+  "displayName": "VK Bridge + Unity",
+  "description": "SDK для запуска Unity WebGL игры как VK Mini App.",
+  "unity": "2021.3",
+  "license": "MIT",
+  "dependencies": {
+    "com.cysharp.unitask": "2.5.10"
+  },
+  "keywords": [
+    "vk",
+    "vkbridge",
+    "vk-mini-apps",
+    "unity",
+    "webgl"
+  ],
+  "author": {
+    "name": "Lex Renkoff",
+    "email": "lex.renkoff@gmail.com",
+    "url": "https://t.me/renKOF"
+  }
+}
+
