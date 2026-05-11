@@ -15,6 +15,13 @@
     "unity",
     "webgl"
   ],
+  "samples": [
+    {
+      "displayName": "VContainer-интеграция",
+      "description": "Набор сервисов и LifetimeScope для старта игры, чтения данных из чат-бота, регистрации и отправки рекордов через DI.",
+      "path": "Samples~/VContainerIntegration"
+    }
+  ],
   "author": {
     "name": "Lex Renkoff",
     "email": "lex.renkoff@gmail.com",
