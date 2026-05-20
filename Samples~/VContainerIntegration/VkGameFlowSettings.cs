@@ -1,12 +1,12 @@
-using System;
+using UnityEngine;
 
-namespace Renkoff.VKBridgeUnity.Samples.VContainerGameFlow
+namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
 {
-    [Serializable]
-    public sealed class VkGameFlowSettings
+    [CreateAssetMenu(
+        fileName = "VkGameFlowSettings",
+        menuName = "VK Bridge/Game Flow Settings")]
+    public sealed class VkGameFlowSettings : ScriptableObject
     {
-        public bool runOnStart = true;
-        public bool sendTestRecordOnStart;
         public string fallbackGameId = "test_game";
         public string fallbackGameType = "default";
         public string manualChatBotId;
@@ -15,6 +15,5 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerGameFlow
         public string registrationEndpointUrl;
         public string recordEndpointUrl;
         public bool keepBestScore = true;
-        public int testScore = 100;
     }
 }

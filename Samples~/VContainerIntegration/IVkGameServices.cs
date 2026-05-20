@@ -2,7 +2,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using Renkoff.VKBridgeUnity.Models;
 
-namespace Renkoff.VKBridgeUnity.Samples.VContainerGameFlow
+namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
 {
     public interface IVkGameStartupService
     {

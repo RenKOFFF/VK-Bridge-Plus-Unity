@@ -1,4 +1,4 @@
-namespace Renkoff.VKBridgeUnity.Samples.VContainerGameFlow
+namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
 {
     public sealed class VkParsedBotLaunchData
     {

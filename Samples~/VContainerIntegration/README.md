@@ -1,46 +1,97 @@
-# VContainer-интеграция игрового флоу
+# VContainer-интеграция VK игрового флоу
 
-Этот sample рассчитан на проект, куда импортирован пакет `com.renkoff.vkbridge-unity` и установлен VContainer.
+Этот sample рассчитан на игровой проект, куда импортирован пакет `com.renkoff.vkbridge-unity` и установлен VContainer.
 
-Главная идея: игровой проект работает через DI и интерфейсы, без обращения к `VkBridge` static.
+Главная идея: VK Bridge регистрируется в основном `ProjectLifetimeScope`, а порядок запуска контролируется главным bootstrap-классом проекта. В sample нет отдельного автостартующего bootstrapper, потому что VK-инициализация должна быть явным шагом до загрузки следующей сцены.
 
 ## Что входит
 
-- `VkBridgeGameLifetimeScope` - регистрирует VK Bridge, transport, настройки и игровые сервисы.
-- `VkGameBootstrapper` - запускает стартовый флоу при старте сцены.
+- `VkGameVContainerExtensions` - один extension-метод `RegisterVkGameServices(...)` для регистрации всех VK-сервисов.
+- `VkGameFlowSettings` - `ScriptableObject` с настройками endpoints, fallback game id/type и id из чат-бота.
 - `VkGameStartupService` - инициализирует VK Bridge, читает VK-профиль, данные запуска из чат-бота и отправляет регистрацию.
 - `VkScoreService` - принимает рекорды игры и отправляет save payload на backend.
 - `VkGameSessionStore` - временное хранилище данных текущей игровой сессии.
 - `VkBotLaunchDataParser` - достает `chat_bot_id`, `game_id` и `game_type` из bot payload/hash/launch params.
 - `VkGameBackendClient` - отправляет JSON на endpoints backend.
 
-## Настройка сцены
+## Настройка
 
 1. Импортируйте sample через Package Manager.
-2. Добавьте на сцену объект с `VkBridgeGameLifetimeScope`.
-3. Добавьте на сцену объект с `VkGameBootstrapper`.
-4. В `VkBridgeGameLifetimeScope` заполните:
+2. Создайте asset настроек: `Create -> VK Bridge -> Game Flow Settings`.
+3. Заполните в asset:
    - `manualChatBotId` для локальных тестов;
    - `registrationEndpointUrl` для регистрации;
    - `recordEndpointUrl` для отправки рекордов;
    - `fallbackGameId` и `fallbackGameType` для запуска без данных от бота.
+4. В вашем `ProjectLifetimeScope` вызовите `builder.RegisterVkGameServices(vkSettings)`.
 
-`VkBridgeGameLifetimeScope` сам регистрирует `VkGameBootstrapper` через `RegisterComponentInHierarchy`, поэтому отдельная ручная инъекция на bootstrapper не нужна.
+## ProjectLifetimeScope
 
-## Использование из игрового кода
+```csharp
+using Renkoff.VKBridgeUnity.Samples.VContainerIntegration;
+using UnityEngine;
+using VContainer;
+using VContainer.Unity;
+
+public sealed class ProjectLifetimeScope : LifetimeScope
+{
+    [SerializeField] private VkGameFlowSettings vkSettings;
+
+    protected override void Configure(IContainerBuilder builder)
+    {
+        builder.RegisterVkGameServices(vkSettings);
+
+        builder.Register<ISceneLoaderService, SceneLoaderService>(Lifetime.Singleton);
+        builder.RegisterEntryPoint<ProjectBootstrap>();
+    }
+}
+```
+
+## Главный bootstrap проекта
+
+VK-инициализация должна быть частью основного bootstrap-флоу, а не независимым entry point:
+
+```csharp
+using System.Threading;
+using Cysharp.Threading.Tasks;
+using Renkoff.VKBridgeUnity.Samples.VContainerIntegration;
+using VContainer.Unity;
+
+public sealed class ProjectBootstrap : IAsyncStartable
+{
+    private readonly IVkGameStartupService _vkStartupService;
+    private readonly ISceneLoaderService _sceneLoaderService;
+
+    public ProjectBootstrap(
+        IVkGameStartupService vkStartupService,
+        ISceneLoaderService sceneLoaderService)
+    {
+        _vkStartupService = vkStartupService;
+        _sceneLoaderService = sceneLoaderService;
+    }
+
+    public async UniTask StartAsync(CancellationToken cancellation)
+    {
+        await _vkStartupService.InitializeAsync(cancellation);
+        await _sceneLoaderService.LoadSceneAsync("Menu", cancellation);
+    }
+}
+```
+
+Так порядок остается явным: сначала VK Bridge, профиль VK, данные запуска и регистрация, затем загрузка следующей сцены.
+
+## Отправка рекорда
 
 Любой игровой сервис может получить отправку рекордов через DI:
 
 ```csharp
 using Cysharp.Threading.Tasks;
-using Renkoff.VKBridgeUnity.Samples.VContainerGameFlow;
-using VContainer;
+using Renkoff.VKBridgeUnity.Samples.VContainerIntegration;
 
 public sealed class FinishGameController
 {
     private readonly IVkScoreService _scoreService;
 
-    [Inject]
     public FinishGameController(IVkScoreService scoreService)
     {
         _scoreService = scoreService;

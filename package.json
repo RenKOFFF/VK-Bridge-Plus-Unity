@@ -17,8 +17,8 @@
   ],
   "samples": [
     {
-      "displayName": "VContainer-интеграция",
-      "description": "Набор сервисов и LifetimeScope для старта игры, чтения данных из чат-бота, регистрации и отправки рекордов через DI.",
+      "displayName": "VContainer-интеграция VK",
+      "description": "Набор сервисов и extension-регистрация для старта игры, чтения данных из чат-бота, регистрации и отправки рекордов через DI.",
       "path": "Samples~/VContainerIntegration"
     }
   ],

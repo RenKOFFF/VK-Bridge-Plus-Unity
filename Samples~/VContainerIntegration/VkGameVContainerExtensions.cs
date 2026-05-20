@@ -1,16 +1,18 @@
+using System;
 using Renkoff.VKBridgeUnity.Transport;
-using UnityEngine;
 using VContainer;
-using VContainer.Unity;
 
-namespace Renkoff.VKBridgeUnity.Samples.VContainerGameFlow
+namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
 {
-    public sealed class VkBridgeGameLifetimeScope : LifetimeScope
+    public static class VkGameVContainerExtensions
     {
-        [SerializeField] private VkGameFlowSettings settings = new VkGameFlowSettings();
-
-        protected override void Configure(IContainerBuilder builder)
+        public static void RegisterVkGameServices(
+            this IContainerBuilder builder,
+            VkGameFlowSettings settings)
         {
+            if (settings == null)
+                throw new ArgumentNullException(nameof(settings));
+
             builder.RegisterInstance(settings);
             builder.RegisterInstance(
                 new VkBridgeConfig
@@ -31,7 +33,6 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerGameFlow
             builder.Register<VkGameBackendClient>(Lifetime.Singleton).As<IVkGameBackendClient>();
             builder.Register<VkGameStartupService>(Lifetime.Singleton).As<IVkGameStartupService>();
             builder.Register<VkScoreService>(Lifetime.Singleton).As<IVkScoreService>();
-            builder.RegisterComponentInHierarchy<VkGameBootstrapper>();
         }
     }
 }

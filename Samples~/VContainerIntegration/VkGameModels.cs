@@ -1,6 +1,6 @@
 using System;
 
-namespace Renkoff.VKBridgeUnity.Samples.VContainerGameFlow
+namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
 {
     [Serializable]
     public sealed class VkGameSession

@@ -2,7 +2,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using Renkoff.VKBridgeUnity.Models;
 
-namespace Renkoff.VKBridgeUnity.Samples.VContainerGameFlow
+namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
 {
     public sealed class VkGameStartupService : IVkGameStartupService
     {
@@ -49,8 +49,6 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerGameFlow
                 raw_bot_payload_json = botPayload != null ? botPayload.resolvedPayloadJson : string.Empty
             };
 
-            _sessionStore.Set(session);
-
             await _backendClient.RegisterAsync(
                 new VkGameRegistrationRequest
                 {
@@ -63,6 +61,8 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerGameFlow
                     raw_launch_params = session.raw_launch_params
                 },
                 cancellationToken);
+
+            _sessionStore.Set(session);
 
             return session;
         }

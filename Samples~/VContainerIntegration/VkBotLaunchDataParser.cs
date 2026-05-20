@@ -2,7 +2,7 @@ using System;
 using Renkoff.VKBridgeUnity.Models;
 using UnityEngine;
 
-namespace Renkoff.VKBridgeUnity.Samples.VContainerGameFlow
+namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
 {
     public sealed class VkBotLaunchDataParser : IVkBotLaunchDataParser
     {
