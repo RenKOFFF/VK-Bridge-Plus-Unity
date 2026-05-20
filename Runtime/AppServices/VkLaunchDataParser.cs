@@ -2,13 +2,15 @@ using System;
 using Renkoff.VKBridgeUnity.Models;
 using UnityEngine;
 
-namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
+namespace Renkoff.VKBridgeUnity.AppServices
 {
-    public sealed class VkBotLaunchDataParser : IVkBotLaunchDataParser
+    public sealed class VkLaunchDataParser : IVkLaunchDataParser
     {
-        public VkParsedBotLaunchData Parse(VkBotLaunchPayload payload, VkGameFlowSettings settings)
+        public VkParsedLaunchData Parse(VkBotLaunchPayload payload, VkAppServicesOptions options)
         {
-            var data = new VkParsedBotLaunchData
+            options = options ?? new VkAppServicesOptions();
+
+            var data = new VkParsedLaunchData
             {
                 chatBotId = string.Empty,
                 gameId = string.Empty,
@@ -22,31 +24,38 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
                 ApplyQueryPayload(data, payload.rawLaunchParams);
             }
 
-            if (settings.preferBotLaunchId)
-                data.chatBotId = FirstNotEmpty(data.chatBotId, settings.manualChatBotId);
+            if (options.preferBotLaunchId)
+                data.chatBotId = FirstNotEmpty(data.chatBotId, options.manualChatBotId);
             else
-                data.chatBotId = FirstNotEmpty(settings.manualChatBotId, data.chatBotId);
+                data.chatBotId = FirstNotEmpty(options.manualChatBotId, data.chatBotId);
 
-            data.gameId = FirstNotEmpty(data.gameId, settings.fallbackGameId);
-            data.gameType = FirstNotEmpty(data.gameType, settings.fallbackGameType);
+            data.gameId = FirstNotEmpty(data.gameId, options.fallbackGameId);
+            data.gameType = FirstNotEmpty(data.gameType, options.fallbackGameType);
             return data;
         }
 
-        private void ApplyJsonPayload(VkParsedBotLaunchData data, string json)
+        private void ApplyJsonPayload(VkParsedLaunchData data, string json)
         {
             if (string.IsNullOrWhiteSpace(json))
                 return;
 
-            var parsed = JsonUtility.FromJson<BotPayloadJson>(json);
-            if (parsed == null)
-                return;
+            try
+            {
+                var parsed = JsonUtility.FromJson<LaunchPayloadJson>(json);
+                if (parsed == null)
+                    return;
 
-            data.chatBotId = FirstNotEmpty(data.chatBotId, parsed.chat_bot_id, parsed.chatBotId, parsed.bot_id);
-            data.gameId = FirstNotEmpty(data.gameId, parsed.game_id, parsed.gameId);
-            data.gameType = FirstNotEmpty(data.gameType, parsed.game_type, parsed.gameType);
+                data.chatBotId = FirstNotEmpty(data.chatBotId, parsed.chat_bot_id, parsed.chatBotId, parsed.bot_id);
+                data.gameId = FirstNotEmpty(data.gameId, parsed.game_id, parsed.gameId);
+                data.gameType = FirstNotEmpty(data.gameType, parsed.game_type, parsed.gameType);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("Не удалось прочитать JSON запуска VK: " + exception.Message);
+            }
         }
 
-        private void ApplyQueryPayload(VkParsedBotLaunchData data, string query)
+        private void ApplyQueryPayload(VkParsedLaunchData data, string query)
         {
             if (string.IsNullOrWhiteSpace(query))
                 return;
@@ -106,7 +115,7 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
         }
 
         [Serializable]
-        private sealed class BotPayloadJson
+        private sealed class LaunchPayloadJson
         {
             public string chat_bot_id;
             public string chatBotId;

@@ -18,7 +18,7 @@
   "samples": [
     {
       "displayName": "VContainer-интеграция VK",
-      "description": "Набор сервисов и extension-регистрация для старта игры, чтения данных из чат-бота, регистрации и отправки рекордов через DI.",
+      "description": "Пример регистрации runtime-сервисов VK через VContainer.",
       "path": "Samples~/VContainerIntegration"
     }
   ],

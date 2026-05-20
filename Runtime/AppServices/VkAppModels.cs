@@ -1,9 +1,9 @@
 using System;
 
-namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
+namespace Renkoff.VKBridgeUnity.AppServices
 {
     [Serializable]
-    public sealed class VkGameSession
+    public sealed class VkAppSession
     {
         public string chat_bot_id;
         public string full_name;
@@ -16,14 +16,14 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
     }
 
     [Serializable]
-    public sealed class VkGameScoreEntry
+    public sealed class VkAppScoreEntry
     {
         public string game_id;
         public int score;
     }
 
     [Serializable]
-    public sealed class VkGameRegistrationRequest
+    public sealed class VkAppRegistrationRequest
     {
         public string chat_bot_id;
         public string full_name;
@@ -35,12 +35,19 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
     }
 
     [Serializable]
-    public sealed class VkGameScoreSubmitRequest
+    public sealed class VkAppScoreSubmitRequest
     {
         public string chat_bot_id;
         public string full_name;
         public int vk_id;
         public string save_json;
-        public VkGameScoreEntry[] scores;
+        public VkAppScoreEntry[] scores;
+    }
+
+    public sealed class VkParsedLaunchData
+    {
+        public string chatBotId;
+        public string gameId;
+        public string gameType;
     }
 }

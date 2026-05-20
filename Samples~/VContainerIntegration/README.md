@@ -1,33 +1,37 @@
-# VContainer-интеграция VK игрового флоу
+# VContainer-интеграция VK
 
-Этот sample рассчитан на игровой проект, куда импортирован пакет `com.renkoff.vkbridge-unity` и установлен VContainer.
+Этот sample показывает только подключение готовых runtime-сервисов SDK к VContainer.
 
-Главная идея: VK Bridge регистрируется в основном `ProjectLifetimeScope`, а порядок запуска контролируется главным bootstrap-классом проекта. В sample нет отдельного автостартующего bootstrapper, потому что VK-инициализация должна быть явным шагом до загрузки следующей сцены.
+Вся логика инициализации VK, чтения launch data, регистрации и отправки рекордов находится в `Runtime/AppServices`. Поэтому пользователь VContainer, Zenject или ручной сборки получает одни и те же сервисы, а не переписывает VK-внутрянку заново.
 
-## Что входит
+## Что входит в sample
 
-- `VkGameVContainerExtensions` - один extension-метод `RegisterVkGameServices(...)` для регистрации всех VK-сервисов.
-- `VkGameFlowSettings` - `ScriptableObject` с настройками endpoints, fallback game id/type и id из чат-бота.
-- `VkGameStartupService` - инициализирует VK Bridge, читает VK-профиль, данные запуска из чат-бота и отправляет регистрацию.
-- `VkScoreService` - принимает рекорды игры и отправляет save payload на backend.
-- `VkGameSessionStore` - временное хранилище данных текущей игровой сессии.
-- `VkBotLaunchDataParser` - достает `chat_bot_id`, `game_id` и `game_type` из bot payload/hash/launch params.
-- `VkGameBackendClient` - отправляет JSON на endpoints backend.
+- `VContainerIntegration` - extension-регистрация `RegisterVkServices(...)`.
+
+Все остальное находится в основном ассете:
+
+- `VkAppStartupService` - инициализация SDK, чтение VK-профиля, launch data и регистрация.
+- `VkScoreService` - отправка рекордов и формирование `save_json`.
+- `VkLaunchDataParser` - парсинг `chat_bot_id`, `game_id`, `game_type`.
+- `VkBackendClient` - POST JSON на backend.
+- `VkAppSessionStore` - временное хранилище текущей VK-сессии.
+- `VkAppServicesSettings` / `VkAppServicesOptions` - настройки endpoints и fallback-значений.
 
 ## Настройка
 
 1. Импортируйте sample через Package Manager.
-2. Создайте asset настроек: `Create -> VK Bridge -> Game Flow Settings`.
+2. Создайте asset настроек: `Create -> VK Bridge -> App Services Settings`.
 3. Заполните в asset:
    - `manualChatBotId` для локальных тестов;
    - `registrationEndpointUrl` для регистрации;
    - `recordEndpointUrl` для отправки рекордов;
    - `fallbackGameId` и `fallbackGameType` для запуска без данных от бота.
-4. В вашем `ProjectLifetimeScope` вызовите `builder.RegisterVkGameServices(vkSettings)`.
+4. В `ProjectLifetimeScope` вызовите `builder.RegisterVkServices(vkSettings)`.
 
 ## ProjectLifetimeScope
 
 ```csharp
+using Renkoff.VKBridgeUnity.AppServices;
 using Renkoff.VKBridgeUnity.Samples.VContainerIntegration;
 using UnityEngine;
 using VContainer;
@@ -35,11 +39,11 @@ using VContainer.Unity;
 
 public sealed class ProjectLifetimeScope : LifetimeScope
 {
-    [SerializeField] private VkGameFlowSettings vkSettings;
+    [SerializeField] private VkAppServicesSettings vkSettings;
 
     protected override void Configure(IContainerBuilder builder)
     {
-        builder.RegisterVkGameServices(vkSettings);
+        builder.RegisterVkServices(vkSettings);
 
         builder.Register<ISceneLoaderService, SceneLoaderService>(Lifetime.Singleton);
         builder.RegisterEntryPoint<ProjectBootstrap>();
@@ -49,21 +53,21 @@ public sealed class ProjectLifetimeScope : LifetimeScope
 
 ## Главный bootstrap проекта
 
-VK-инициализация должна быть частью основного bootstrap-флоу, а не независимым entry point:
+VK-инициализация должна быть явной частью основного bootstrap-флоу, если меню или игровая сцена зависят от готовой VK-сессии:
 
 ```csharp
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using Renkoff.VKBridgeUnity.Samples.VContainerIntegration;
+using Renkoff.VKBridgeUnity.AppServices;
 using VContainer.Unity;
 
 public sealed class ProjectBootstrap : IAsyncStartable
 {
-    private readonly IVkGameStartupService _vkStartupService;
+    private readonly IVkAppStartupService _vkStartupService;
     private readonly ISceneLoaderService _sceneLoaderService;
 
     public ProjectBootstrap(
-        IVkGameStartupService vkStartupService,
+        IVkAppStartupService vkStartupService,
         ISceneLoaderService sceneLoaderService)
     {
         _vkStartupService = vkStartupService;
@@ -78,15 +82,11 @@ public sealed class ProjectBootstrap : IAsyncStartable
 }
 ```
 
-Так порядок остается явным: сначала VK Bridge, профиль VK, данные запуска и регистрация, затем загрузка следующей сцены.
-
 ## Отправка рекорда
-
-Любой игровой сервис может получить отправку рекордов через DI:
 
 ```csharp
 using Cysharp.Threading.Tasks;
-using Renkoff.VKBridgeUnity.Samples.VContainerIntegration;
+using Renkoff.VKBridgeUnity.AppServices;
 
 public sealed class FinishGameController
 {
@@ -103,6 +103,36 @@ public sealed class FinishGameController
     }
 }
 ```
+
+## Без VContainer
+
+Ту же runtime-логику можно собрать вручную:
+
+```csharp
+using Cysharp.Threading.Tasks;
+using Renkoff.VKBridgeUnity.AppServices;
+
+public sealed class ManualVkStartup
+{
+    private VkAppServices _services;
+
+    public async UniTask InitializeAsync()
+    {
+        var options = new VkAppServicesOptions
+        {
+            fallbackGameId = "test_game",
+            fallbackGameType = "default",
+            registrationEndpointUrl = "https://example.com/vk/register",
+            recordEndpointUrl = "https://example.com/vk/score"
+        };
+
+        _services = VkAppServicesFactory.Create(options);
+        await _services.Startup.InitializeAsync();
+    }
+}
+```
+
+Для Zenject идея та же: installer должен забиндить `VkAppServicesOptions`, `IVkBridge`, `IVkAppStartupService`, `IVkScoreService` и остальные runtime-сервисы из `Renkoff.VKBridgeUnity.AppServices`.
 
 ## Payload регистрации
 

@@ -1,11 +1,9 @@
-using UnityEngine;
+using System;
 
-namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
+namespace Renkoff.VKBridgeUnity.AppServices
 {
-    [CreateAssetMenu(
-        fileName = "VkGameFlowSettings",
-        menuName = "VK Bridge/Game Flow Settings")]
-    public sealed class VkGameFlowSettings : ScriptableObject
+    [Serializable]
+    public sealed class VkAppServicesOptions
     {
         public string fallbackGameId = "test_game";
         public string fallbackGameType = "default";

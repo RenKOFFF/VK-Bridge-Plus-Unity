@@ -5,6 +5,6 @@
 - `01 Basic Init`
 - `02 Storage`
 - `03 Bot Launch`
-- `04 VContainer Integration`
+- `VContainerIntegration`
 
-Runtime-пакет не зависит от VContainer. Пример с VContainer будет только показывать регистрацию `IVkBridge`.
+Runtime-пакет не зависит от VContainer. Пример с VContainer показывает только регистрацию готовых runtime-сервисов SDK в контейнере.

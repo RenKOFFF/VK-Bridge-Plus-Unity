@@ -6,37 +6,37 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 
-namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
+namespace Renkoff.VKBridgeUnity.AppServices
 {
-    public sealed class VkGameBackendClient : IVkGameBackendClient
+    public sealed class VkBackendClient : IVkBackendClient
     {
-        private readonly VkGameFlowSettings _settings;
+        private readonly VkAppServicesOptions _options;
 
-        public VkGameBackendClient(VkGameFlowSettings settings)
+        public VkBackendClient(VkAppServicesOptions options)
         {
-            _settings = settings;
+            _options = options ?? new VkAppServicesOptions();
         }
 
-        public UniTask RegisterAsync(VkGameRegistrationRequest payload, CancellationToken cancellationToken = default)
+        public UniTask RegisterAsync(VkAppRegistrationRequest payload, CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(_settings.registrationEndpointUrl))
+            if (string.IsNullOrWhiteSpace(_options.registrationEndpointUrl))
             {
-                Debug.Log("Endpoint регистрации VK-игры не задан. Payload не отправлен: " + JsonUtility.ToJson(payload));
+                Debug.Log("Endpoint регистрации VK-приложения не задан. Payload не отправлен: " + JsonUtility.ToJson(payload));
                 return UniTask.CompletedTask;
             }
 
-            return PostJsonAsync(_settings.registrationEndpointUrl, JsonUtility.ToJson(payload), cancellationToken);
+            return PostJsonAsync(_options.registrationEndpointUrl, JsonUtility.ToJson(payload), cancellationToken);
         }
 
-        public UniTask SubmitScoreAsync(VkGameScoreSubmitRequest payload, CancellationToken cancellationToken = default)
+        public UniTask SubmitScoreAsync(VkAppScoreSubmitRequest payload, CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(_settings.recordEndpointUrl))
+            if (string.IsNullOrWhiteSpace(_options.recordEndpointUrl))
             {
-                Debug.Log("Endpoint рекордов VK-игры не задан. Payload не отправлен: " + JsonUtility.ToJson(payload));
+                Debug.Log("Endpoint рекордов VK-приложения не задан. Payload не отправлен: " + JsonUtility.ToJson(payload));
                 return UniTask.CompletedTask;
             }
 
-            return PostJsonAsync(_settings.recordEndpointUrl, JsonUtility.ToJson(payload), cancellationToken);
+            return PostJsonAsync(_options.recordEndpointUrl, JsonUtility.ToJson(payload), cancellationToken);
         }
 
         private async UniTask PostJsonAsync(string url, string json, CancellationToken cancellationToken)
@@ -59,7 +59,7 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
                     throw new InvalidOperationException(
                         string.Format(
                             CultureInfo.InvariantCulture,
-                            "Запрос к backend VK-игры завершился ошибкой: {0} {1}. Ответ: {2}",
+                            "Запрос к backend VK-приложения завершился ошибкой: {0} {1}. Ответ: {2}",
                             request.responseCode,
                             request.error,
                             request.downloadHandler != null ? request.downloadHandler.text : string.Empty));

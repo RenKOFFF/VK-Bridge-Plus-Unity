@@ -22,8 +22,30 @@ await bridge.InitializeAsync();
 - Получение профиля пользователя.
 - Чтение и запись VK Bridge Storage.
 - Чтение launch params и `hash` из запуска приложения.
+- Готовые runtime-сервисы поверх VK Bridge: стартовая инициализация, сбор VK-сессии, регистрация на backend и отправка рекордов.
 - Mock-режим для Unity Editor.
 - WebGL-мост через `.jslib`.
+
+## Готовый стартовый сервис
+
+Если проекту нужен типовой стартовый флоу, используйте `VkAppStartupService` из `Renkoff.VKBridgeUnity.AppServices`.
+
+```csharp
+using Renkoff.VKBridgeUnity.AppServices;
+
+var options = new VkAppServicesOptions
+{
+    fallbackGameId = "test_game",
+    registrationEndpointUrl = "https://example.com/vk/register",
+    recordEndpointUrl = "https://example.com/vk/score"
+};
+
+var services = VkAppServicesFactory.Create(options);
+await services.Startup.InitializeAsync();
+await services.Score.SubmitScoreAsync("test_game", 100);
+```
+
+Для DI-контейнеров регистрируйте эти же runtime-сервисы напрямую. VContainer-пример лежит в `Samples~/VContainerIntegration`.
 
 ## Установка
 

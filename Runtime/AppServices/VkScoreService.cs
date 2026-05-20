@@ -4,23 +4,23 @@ using System.Text;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 
-namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
+namespace Renkoff.VKBridgeUnity.AppServices
 {
     public sealed class VkScoreService : IVkScoreService
     {
-        private readonly List<VkGameScoreEntry> _scores = new List<VkGameScoreEntry>();
-        private readonly IVkGameStartupService _startupService;
-        private readonly IVkGameBackendClient _backendClient;
-        private readonly VkGameFlowSettings _settings;
+        private readonly List<VkAppScoreEntry> _scores = new List<VkAppScoreEntry>();
+        private readonly IVkAppStartupService _startupService;
+        private readonly IVkBackendClient _backendClient;
+        private readonly VkAppServicesOptions _options;
 
         public VkScoreService(
-            IVkGameStartupService startupService,
-            IVkGameBackendClient backendClient,
-            VkGameFlowSettings settings)
+            IVkAppStartupService startupService,
+            IVkBackendClient backendClient,
+            VkAppServicesOptions options)
         {
             _startupService = startupService;
             _backendClient = backendClient;
-            _settings = settings;
+            _options = options ?? new VkAppServicesOptions();
         }
 
         public async UniTask SubmitScoreAsync(string gameId, int score, CancellationToken cancellationToken = default)
@@ -31,7 +31,7 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
             UpsertScore(normalizedGameId, score);
 
             await _backendClient.SubmitScoreAsync(
-                new VkGameScoreSubmitRequest
+                new VkAppScoreSubmitRequest
                 {
                     chat_bot_id = session.chat_bot_id,
                     full_name = session.full_name,
@@ -49,13 +49,13 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
                 if (_scores[i].game_id != gameId)
                     continue;
 
-                if (!_settings.keepBestScore || score > _scores[i].score)
+                if (!_options.keepBestScore || score > _scores[i].score)
                     _scores[i].score = score;
 
                 return;
             }
 
-            _scores.Add(new VkGameScoreEntry
+            _scores.Add(new VkAppScoreEntry
             {
                 game_id = gameId,
                 score = score
