@@ -8,7 +8,13 @@ namespace Renkoff.VKBridgeUnity.Transport
 {
     public sealed class MockVkBridgeTransport : IVkBridgeTransport
     {
+        private readonly VkBridgeConfig _config;
         private readonly Dictionary<string, string> _storage = new Dictionary<string, string>();
+
+        public MockVkBridgeTransport(VkBridgeConfig config = null)
+        {
+            _config = config ?? new VkBridgeConfig();
+        }
 
         public UniTask<string> SendAsync(string method, string parametersJson, CancellationToken cancellationToken = default)
         {
@@ -18,7 +24,7 @@ namespace Renkoff.VKBridgeUnity.Transport
                     return UniTask.FromResult("{\"result\":true}");
 
                 case VkBridgeMethods.GetUserInfo:
-                    return UniTask.FromResult("{\"id\":1,\"first_name\":\"VK\",\"last_name\":\"Tester\",\"photo_100\":\"\",\"photo_200\":\"\"}");
+                    return UniTask.FromResult((_config.MockUserInfo ?? new VkBridgeMockUserInfo()).ToJson());
 
                 case VkBridgeMethods.StorageSet:
                     return UniTask.FromResult(SetStorage(parametersJson));

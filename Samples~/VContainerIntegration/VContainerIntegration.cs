@@ -30,7 +30,8 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
                 new VkBridgeConfig
                 {
                     BotPayloadResolveUrl = options.botPayloadResolveUrl,
-                    UseMockInEditor = true
+                    UseMockInEditor = true,
+                    MockUserInfo = options.mockUserInfo ?? new VkBridgeMockUserInfo()
                 });
 
 #if UNITY_WEBGL && !UNITY_EDITOR

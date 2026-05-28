@@ -13,5 +13,6 @@ namespace Renkoff.VKBridgeUnity.AppServices
         public string registrationEndpointUrl;
         public string recordEndpointUrl;
         public bool keepBestScore = true;
+        public VkBridgeMockUserInfo mockUserInfo = new VkBridgeMockUserInfo();
     }
 }

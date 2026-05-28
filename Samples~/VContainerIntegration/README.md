@@ -26,7 +26,10 @@
    - `registrationEndpointUrl` для регистрации;
    - `recordEndpointUrl` для отправки рекордов;
    - `fallbackGameId` и `fallbackGameType` для запуска без данных от бота.
+   - `mockUserInfo` для тестового VK-профиля в Editor/mock-режиме.
 4. В `ProjectLifetimeScope` вызовите `builder.RegisterVkServices(vkSettings)`.
+
+`mockUserInfo` влияет только на mock-транспорт. В WebGL внутри VK Mini App профиль приходит из настоящего `VKWebAppGetUserInfo`.
 
 ## ProjectLifetimeScope
 

@@ -23,7 +23,7 @@ await bridge.InitializeAsync();
 - Чтение и запись VK Bridge Storage.
 - Чтение launch params и `hash` из запуска приложения.
 - Готовые runtime-сервисы поверх VK Bridge: стартовая инициализация, сбор VK-сессии, регистрация на backend и отправка рекордов.
-- Mock-режим для Unity Editor.
+- Mock-режим для Unity Editor с настраиваемым тестовым VK-профилем.
 - WebGL-мост через `.jslib`.
 
 ## Готовый стартовый сервис
@@ -46,6 +46,27 @@ await services.Score.SubmitScoreAsync("test_game", 100);
 ```
 
 Для DI-контейнеров регистрируйте эти же runtime-сервисы напрямую. VContainer-пример лежит в `Samples~/VContainerIntegration`.
+
+## Тестовый профиль в Editor
+
+В mock-режиме `VKWebAppGetUserInfo` возвращает профиль из `VkBridgeConfig.MockUserInfo`.
+
+```csharp
+var bridge = VkBridgeFactory.Create(
+    new VkBridgeConfig
+    {
+        MockUserInfo = new VkBridgeMockUserInfo
+        {
+            id = 1,
+            first_name = "VK",
+            last_name = "Tester",
+            photo_100 = "",
+            photo_200 = ""
+        }
+    });
+```
+
+Если используете `VkAppServicesSettings`, эти же поля доступны в asset настроек.
 
 ## Установка
 
