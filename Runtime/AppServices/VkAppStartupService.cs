@@ -9,20 +9,17 @@ namespace Renkoff.VKBridgeUnity.AppServices
     {
         private readonly IVkBridge _bridge;
         private readonly IVkLaunchDataParser _launchDataParser;
-        private readonly IVkBackendClient _backendClient;
         private readonly IVkAppSessionStore _sessionStore;
         private readonly VkAppServicesOptions _options;
 
         public VkAppStartupService(
             IVkBridge bridge,
             IVkLaunchDataParser launchDataParser,
-            IVkBackendClient backendClient,
             IVkAppSessionStore sessionStore,
             VkAppServicesOptions options)
         {
             _bridge = bridge;
             _launchDataParser = launchDataParser;
-            _backendClient = backendClient;
             _sessionStore = sessionStore;
             _options = options ?? new VkAppServicesOptions();
         }
@@ -49,19 +46,6 @@ namespace Renkoff.VKBridgeUnity.AppServices
                 raw_launch_params = botPayload != null ? botPayload.rawLaunchParams : string.Empty,
                 raw_bot_payload_json = botPayload != null ? botPayload.resolvedPayloadJson : string.Empty
             };
-
-            await _backendClient.RegisterAsync(
-                new VkAppRegistrationRequest
-                {
-                    chat_bot_id = session.chat_bot_id,
-                    full_name = session.full_name,
-                    vk_id = session.vk_id,
-                    game_id = session.game_id,
-                    game_type = session.game_type,
-                    launch_hash = session.launch_hash,
-                    raw_launch_params = session.raw_launch_params
-                },
-                cancellationToken);
 
             _sessionStore.Set(session);
 

@@ -43,10 +43,7 @@ namespace Renkoff.VKBridgeUnity.Samples.VContainerIntegration
             builder.Register<VkBridgeClient>(Lifetime.Singleton).As<IVkBridge>();
             builder.Register<VkLaunchDataParser>(Lifetime.Singleton).As<IVkLaunchDataParser>();
             builder.Register<VkAppSessionStore>(Lifetime.Singleton).As<IVkAppSessionStore>();
-            builder.Register<VkBackendClient>(Lifetime.Singleton).As<IVkBackendClient>();
             builder.Register<VkAppStartupService>(Lifetime.Singleton).As<IVkAppStartupService>();
-            builder.Register<VkScoreService>(Lifetime.Singleton).As<IVkScoreService>();
-            builder.Register<VkAppServices>(Lifetime.Singleton);
         }
 
         public static void RegisterVkGameServices(

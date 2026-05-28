@@ -24,6 +24,12 @@ await bridge.InitializeAsync();
 - `Storage` - чтение и запись VK Bridge Storage.
 - `BotLaunch` - данные запуска приложения из чат-бота: `hash`, `sign`, launch params.
 - `Raw` - прямой вызов `vkBridge.send`, если нужного метода еще нет в SDK.
+- `VkAppStartupService` - готовый startup-сервис: инициализирует VK Bridge, получает профиль, читает launch data и сохраняет `VkAppSession`.
+- `VkAppSessionStore` - временное хранилище текущей VK-сессии.
+
+SDK не регистрирует пользователя на вашем backend и не отправляет игровые результаты.
+Такая логика зависит от конкретного проекта: схемы пользователей, правил начисления очков,
+количества попыток и формата API.
 
 ## Где работает
 

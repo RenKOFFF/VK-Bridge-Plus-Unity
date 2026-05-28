@@ -15,22 +15,14 @@ namespace Renkoff.VKBridgeUnity.AppServices
             options = options ?? new VkAppServicesOptions();
 
             var sessionStore = new VkAppSessionStore();
-            var backendClient = new VkBackendClient(options);
             var startupService = new VkAppStartupService(
                 bridge,
                 new VkLaunchDataParser(),
-                backendClient,
                 sessionStore,
-                options);
-
-            var scoreService = new VkScoreService(
-                startupService,
-                backendClient,
                 options);
 
             return new VkAppServices(
                 startupService,
-                scoreService,
                 sessionStore);
         }
 

@@ -10,9 +10,6 @@ namespace Renkoff.VKBridgeUnity.AppServices
         public string manualChatBotId;
         public bool preferBotLaunchId = true;
         public string botPayloadResolveUrl;
-        public string registrationEndpointUrl;
-        public string recordEndpointUrl;
-        public bool keepBestScore = true;
         public VkBridgeMockUserInfo mockUserInfo = new VkBridgeMockUserInfo();
     }
 }

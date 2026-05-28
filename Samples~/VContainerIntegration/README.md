@@ -2,20 +2,19 @@
 
 Этот sample показывает только подключение готовых runtime-сервисов SDK к VContainer.
 
-Вся логика инициализации VK, чтения launch data, регистрации и отправки рекордов находится в `Runtime/AppServices`. Поэтому пользователь VContainer, Zenject или ручной сборки получает одни и те же сервисы, а не переписывает VK-внутрянку заново.
+Вся базовая логика инициализации VK и чтения launch data находится в `Runtime/AppServices`.
+Регистрация на конкретном backend и отправка результатов должны жить в проекте или отдельном интеграционном модуле.
 
 ## Что входит в sample
 
 - `VContainerIntegration` - extension-регистрация `RegisterVkServices(...)`.
 
-Все остальное находится в основном ассете:
+Базовые сервисы находятся в основном ассете:
 
-- `VkAppStartupService` - инициализация SDK, чтение VK-профиля, launch data и регистрация.
-- `VkScoreService` - отправка рекордов и формирование `save_json`.
+- `VkAppStartupService` - инициализация SDK, чтение VK-профиля и launch data.
 - `VkLaunchDataParser` - парсинг `chat_bot_id`, `game_id`, `game_type`.
-- `VkBackendClient` - POST JSON на backend.
 - `VkAppSessionStore` - временное хранилище текущей VK-сессии.
-- `VkAppServicesSettings` / `VkAppServicesOptions` - настройки endpoints и fallback-значений.
+- `VkAppServicesSettings` / `VkAppServicesOptions` - настройки mock-профиля и fallback-значений.
 
 ## Настройка
 
@@ -23,8 +22,6 @@
 2. Создайте asset настроек: `Create -> VK Bridge -> App Services Settings`.
 3. Заполните в asset:
    - `manualChatBotId` для локальных тестов;
-   - `registrationEndpointUrl` для регистрации;
-   - `recordEndpointUrl` для отправки рекордов;
    - `fallbackGameId` и `fallbackGameType` для запуска без данных от бота.
    - `mockUserInfo` для тестового VK-профиля в Editor/mock-режиме.
 4. В `ProjectLifetimeScope` вызовите `builder.RegisterVkServices(vkSettings)`.
@@ -87,25 +84,10 @@ public sealed class ProjectBootstrap : IAsyncStartable
 
 ## Отправка рекорда
 
-```csharp
-using Cysharp.Threading.Tasks;
-using Renkoff.VKBridgeUnity.AppServices;
-
-public sealed class FinishGameController
-{
-    private readonly IVkScoreService _scoreService;
-
-    public FinishGameController(IVkScoreService scoreService)
-    {
-        _scoreService = scoreService;
-    }
-
-    public UniTask FinishAsync(string gameId, int score)
-    {
-        return _scoreService.SubmitScoreAsync(gameId, score);
-    }
-}
-```
+Отправку рекорда лучше реализовывать в проекте, потому что backend-контракт,
+формула очков и правило количества попыток относятся к конкретной игре.
+SDK дает готовую `VkAppSession`, из которой можно взять `vk_id`, ФИО,
+launch params и данные запуска.
 
 ## Без VContainer
 
@@ -124,9 +106,7 @@ public sealed class ManualVkStartup
         var options = new VkAppServicesOptions
         {
             fallbackGameId = "test_game",
-            fallbackGameType = "default",
-            registrationEndpointUrl = "https://example.com/vk/register",
-            recordEndpointUrl = "https://example.com/vk/score"
+            fallbackGameType = "default"
         };
 
         _services = VkAppServicesFactory.Create(options);
@@ -135,9 +115,11 @@ public sealed class ManualVkStartup
 }
 ```
 
-Для Zenject идея та же: installer должен забиндить `VkAppServicesOptions`, `IVkBridge`, `IVkAppStartupService`, `IVkScoreService` и остальные runtime-сервисы из `Renkoff.VKBridgeUnity.AppServices`.
+Для Zenject идея та же: installer должен забиндить `VkAppServicesOptions`, `IVkBridge`,
+`IVkAppStartupService`, `IVkAppSessionStore` и остальные базовые runtime-сервисы из
+`Renkoff.VKBridgeUnity.AppServices`.
 
-## Payload регистрации
+## Пример payload регистрации проекта
 
 ```json
 {
@@ -151,7 +133,7 @@ public sealed class ManualVkStartup
 }
 ```
 
-## Payload рекорда
+## Пример payload рекорда проекта
 
 ```json
 {
@@ -167,6 +149,8 @@ public sealed class ManualVkStartup
   ]
 }
 ```
+
+Эти payload не отправляются SDK автоматически. Это пример того, какие данные проект может собрать из `VkAppSession` и отправить в свой backend.
 
 ## Рекомендация по id
 
