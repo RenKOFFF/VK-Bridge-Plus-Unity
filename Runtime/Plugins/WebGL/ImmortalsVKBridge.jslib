@@ -3,6 +3,18 @@
     window.VKBridgeUnityGameObject = UTF8ToString(gameObjectNamePtr);
   },
 
+  // Register callbacks with Emscripten so they survive linking in WebGL players.
+  $VKBridgeUnity_SendSuccess: function (requestId, data) {
+    SendMessage(window.VKBridgeUnityGameObject, "HandleVkBridgeSuccess",
+      JSON.stringify({ requestId: requestId, data: data }));
+  },
+
+  $VKBridgeUnity_SendError: function (requestId, error) {
+    SendMessage(window.VKBridgeUnityGameObject, "HandleVkBridgeError",
+      JSON.stringify({ requestId: requestId, error: error || "VK Bridge request failed." }));
+  },
+
+  VKBridgeUnity_Send__deps: ["$VKBridgeUnity_SendSuccess", "$VKBridgeUnity_SendError"],
   VKBridgeUnity_Send: function (requestIdPtr, methodPtr, parametersJsonPtr) {
     var requestId = UTF8ToString(requestIdPtr);
     var method = UTF8ToString(methodPtr);
@@ -32,45 +44,3 @@
       });
   }
 });
-
-function VKBridgeUnity_SendSuccess(requestId, data) {
-  VKBridgeUnity_SendMessage("HandleVkBridgeSuccess", {
-    requestId: requestId,
-    data: data || "{}"
-  });
-}
-
-function VKBridgeUnity_SendError(requestId, error) {
-  VKBridgeUnity_SendMessage("HandleVkBridgeError", {
-    requestId: requestId,
-    error: error || "VK Bridge request failed."
-  });
-}
-
-function VKBridgeUnity_SendMessage(method, payload) {
-  var gameObjectName = window.VKBridgeUnityGameObject;
-  var message = JSON.stringify(payload || {});
-
-  if (!gameObjectName) {
-    console.error("VK Bridge + Unity Unity GameObject is not initialized.");
-    return;
-  }
-
-  if (typeof unityInstance !== "undefined" && unityInstance.SendMessage) {
-    unityInstance.SendMessage(gameObjectName, method, message);
-    return;
-  }
-
-  if (typeof gameInstance !== "undefined" && gameInstance.SendMessage) {
-    gameInstance.SendMessage(gameObjectName, method, message);
-    return;
-  }
-
-  if (typeof SendMessage !== "undefined") {
-    SendMessage(gameObjectName, method, message);
-    return;
-  }
-
-  console.error("Unity SendMessage is not available for VK Bridge + Unity.");
-}
-
