@@ -33,7 +33,29 @@
     <canvas id="unity-canvas" tabindex="-1"></canvas>
   </div>
 
-  <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+  <script
+          src="https://unpkg.com/@vkontakte/vk-bridge@3.0.2/dist/browser.min.js"
+          integrity="sha256-gnum9FfNnnNRm1iyxmVkyvE4ZFIC8bujfcoLVn9gG7Q="
+          crossorigin="anonymous">
+  </script>
+
+  <script>
+    if (window.vkBridge && typeof window.vkBridge.send === "function") {
+      window.VKBridgeUnityInitPromise = window.vkBridge.send("VKWebAppInit");
+
+      window.VKBridgeUnityInitPromise
+              .then(function (result) {
+                console.log("[VK Bridge] Early initialization completed:", result);
+              })
+              .catch(function (error) {
+                console.error("[VK Bridge] Early initialization failed:", error);
+                window.VKBridgeUnityInitPromise = null;
+              });
+    } else {
+      console.error("[VK Bridge] SDK is not available.");
+    }
+  </script>
+
   <script src="Build/{{{ LOADER_FILENAME }}}"></script>
   <script>
     var canvas = document.querySelector("#unity-canvas");

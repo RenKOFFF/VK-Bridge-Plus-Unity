@@ -1,6 +1,6 @@
 ﻿{
   "name": "com.renkoff.vkbridge-unity",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "displayName": "VK Bridge + Unity",
   "description": "SDK для запуска Unity WebGL игры как VK Mini App.",
   "unity": "2021.3",
