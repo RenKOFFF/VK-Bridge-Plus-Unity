@@ -36,7 +36,7 @@ await bridge.InitializeAsync();
 Затем добавьте SDK:
 
 ```text
-https://github.com/RenKOFFF/VK-Bridge-Plus-Unity.git#v0.1.1
+https://github.com/RenKOFFF/VK-Bridge-Plus-Unity.git#v0.2.0
 ```
 
 ## Документация
