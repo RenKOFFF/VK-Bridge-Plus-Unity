@@ -8,7 +8,7 @@
 {
   "dependencies": {
     "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
-    "com.renkoff.vkbridge-unity": "https://github.com/RenKOFFF/VK-Bridge-Plus-Unity.git#v0.1.1"
+    "com.renkoff.vkbridge-unity": "https://github.com/RenKOFFF/VK-Bridge-Plus-Unity.git#v0.2.0"
   }
 }
 ```
@@ -24,7 +24,7 @@ https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask
 Потом установите SDK:
 
 ```text
-https://github.com/RenKOFFF/VK-Bridge-Plus-Unity.git#v0.1.1
+https://github.com/RenKOFFF/VK-Bridge-Plus-Unity.git#v0.2.0
 ```
 
 ## Быстрый старт
